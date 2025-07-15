@@ -21,8 +21,8 @@ export const HomeRouter: React.FC = () => {
       <h2>Welcome {user}, role: {currentRole}</h2>
       <hr />
       {currentRole === "User" && <UserHome />}
-      {/* {currentRole === "Operator" && <OperatorHome />} */}
-      {/* {currentRole === "Admin" && <AdminHome />} */}
+      {currentRole === "Operator" && <OperatorHome />}
+      {currentRole === "Admin" && <AdminHome />}
     </div>
   );
 };
