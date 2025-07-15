@@ -1,5 +1,5 @@
 import React from 'react';
-import { useSinfoContext } from '../../SinfoContext';
+import { useSinfoContext } from './SinfoContext';
 import { Spinner, Alert } from '@patternfly/react-core';
 
 export const NodeCount: React.FC = () => {

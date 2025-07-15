@@ -34,20 +34,20 @@ import {
     FileCodeIcon
 } from "@patternfly/react-icons";
 
-import PartitionsChart from './bar/PartitionsChart';
-import NodeDonutChart from './bar/NodeDonutChart';
-import ClusterWorkloadCard from './bar/ClusterWorkloadCard';
-import ReportLineChartCard from './bar/ReportLineChartCard';
-import { PartitionCount } from './bar/useContext/PartitionCount';
-import { NodeCount } from './bar/useContext/NodeCount';
-import { HomeStorageUsage, NumberJobs } from './bar/BarHeaderInfo';
+import PartitionsChart from '../charts/PartitionsChart';
+import NodeDonutChart from '../charts/NodeDonutChart';
+import ClusterWorkloadCard from '../charts/ClusterWorkloadCard';
+import ReportLineChartCard from '../charts/ReportLineChartCard';
+import { PartitionCount } from '../../../../shared/context/PartitionCount';
+import { NodeCount } from '../../../../shared/context/NodeCount';
+import { HomeStorageUsage, NumberJobs } from '../charts/BarHeaderInfo';
 import cockpit from 'cockpit';
 
-import PartitionsModal from './bardropmenu/PartitionsModal';
-import NodesModal from './bardropmenu/NodesModal';
-import JobsModal from './bardropmenu/JobsModal';
-import ReportModal from './bardropmenu/ReportModal';
-import AccountModal from './bardropmenu/AccountModal';
+import PartitionsModal from '../modals/PartitionsModal';
+import NodesModal from '../modals/NodesModal';
+import JobsModal from '../modals/JobsModal';
+import ReportModal from '../modals/ReportModal';
+import AccountModal from '../modals/AccountModal';
 
 const _ = cockpit.gettext;
 

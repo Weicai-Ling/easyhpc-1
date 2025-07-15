@@ -1,6 +1,6 @@
 import React from "react";
-import SqueueCard from "./board/SqueueCard";
-import SinfoCard from "./board/SinfoCard";
+import SqueueCard from "../components/cards/SqueueCard";
+import SinfoCard from "../components/cards/SinfoCard";
 
 // import cockpit from "cockpit";
 

@@ -8,7 +8,7 @@ import {
     Td,
 } from '@patternfly/react-table';
 import { Spinner, Alert, Label } from '@patternfly/react-core';
-import { useSinfoContext } from '../SinfoContext';
+import { useSinfoContext } from '../../../../shared/context/SinfoContext';
 import cockpit from 'cockpit';
 
 const _ = cockpit.gettext;

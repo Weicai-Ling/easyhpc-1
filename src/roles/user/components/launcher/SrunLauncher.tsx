@@ -16,7 +16,7 @@ import {
 } from "@patternfly/react-core";
 import { PlayIcon, FolderIcon, FileIcon, FolderOpenIcon } from "@patternfly/react-icons";
 import cockpit from "cockpit";
-import { useSinfoContext } from '../SinfoContext';
+import { useSinfoContext } from '../../../../shared/context/SinfoContext';
 
 const _ = cockpit.gettext;
 

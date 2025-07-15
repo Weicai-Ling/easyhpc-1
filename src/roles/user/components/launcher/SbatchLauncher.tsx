@@ -14,7 +14,7 @@ import {
 import cockpit from 'cockpit';
 import SbatchSelectFiles from './SbatchSelectFiles';
 import SbatchUploadFile from './SbatchUploadFile';
-import { useSinfoContext } from '../SinfoContext';
+import { useSinfoContext } from '../../../../shared/context/SinfoContext';
 import { FileCodeIcon } from '@patternfly/react-icons';
 
 const _ = cockpit.gettext;
