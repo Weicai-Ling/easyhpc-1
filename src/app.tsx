@@ -1,33 +1,44 @@
 /*
- * Part of HPC resources management project of easyhpc.cn developed published on 
- * https://github.com/lingweicai/easyhpc
+ * This file is part of Cockpit.
+ *
+ * Copyright (C) 2017 Red Hat, Inc.
+ *
+ * Cockpit is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation; either version 2.1 of the License, or
+ * (at your option) any later version.
+ *
+ * Cockpit is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with Cockpit; If not, see <http://www.gnu.org/licenses/>.
  */
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { RoleProvider } from "./shared/context/RoleContext";
+import { HomeRouter } from "./HomeRouter";
+
 import cockpit from 'cockpit';
-import { Page, PageSection } from '@patternfly/react-core';
-import SinfoProvider from './SinfoContext';
-import Dashbar from './Dashbar';
-import Dashboard from './Dashboard';
-import ExecutePanel from './execute/ExecutePannle';
 
 const _ = cockpit.gettext;
 
 export const Application = () => {
+    const [hostname, setHostname] = useState(_("Unknown"));
+    const [user, setUser] = useState(_("Unknown"));
+
+    useEffect(() => {
+        const hostname = cockpit.file('/etc/hostname');
+        hostname.watch(content => setHostname(content?.trim() ?? ""));
+        return hostname.close;
+    }, []);
+
     return (
-        <Page className='no-masthead-sidebar'>
-            <PageSection
-                style={{ backgroundColor: '#f2f2f2' }}
-                aria-label="_(easyhpc section)"
-                padding={{ default: 'noPadding' }}
-                hasOverflowScroll
-            >
-                <SinfoProvider>
-                    <Dashbar />
-                    <Dashboard />
-                    <ExecutePanel />
-                </SinfoProvider>
-            </PageSection>
-        </Page>
+          <RoleProvider>
+            <HomeRouter />
+          </RoleProvider>
     );
 };
+

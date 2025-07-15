@@ -12,8 +12,8 @@ import {
     Alert
 } from '@patternfly/react-core';
 import cockpit from 'cockpit';
-import { useSinfoContext } from '../SinfoContext';
-import PdshCommandModal from './PdshCommandModal';
+import { useSinfoContext } from '../../../../shared/context/SinfoContext';
+import PdshCommandModal from '../modals/PdshCommandModal';
 import { TerminalIcon } from '@patternfly/react-icons';
 
 const _ = cockpit.gettext;

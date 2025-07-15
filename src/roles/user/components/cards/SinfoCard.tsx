@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Card, CardTitle, CardBody, Button, Tooltip } from "@patternfly/react-core";
 import { SyncAltIcon } from "@patternfly/react-icons";
-import SinfoTable from "./SinfoTable";
+import SinfoTable from "../table/SinfoTable";
 import cockpit from 'cockpit';
 const _ = cockpit.gettext;
 
