@@ -17,28 +17,19 @@
  * along with Cockpit; If not, see <http://www.gnu.org/licenses/>.
  */
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { RoleProvider } from "./shared/context/RoleContext";
 import { HomeRouter } from "./HomeRouter";
+import "./app.scss";
 
 import cockpit from 'cockpit';
 
 const _ = cockpit.gettext;
 
 export const Application = () => {
-    const [hostname, setHostname] = useState(_("Unknown"));
-    const [user, setUser] = useState(_("Unknown"));
-
-    useEffect(() => {
-        const hostname = cockpit.file('/etc/hostname');
-        hostname.watch(content => setHostname(content?.trim() ?? ""));
-        return hostname.close;
-    }, []);
-
     return (
-          <RoleProvider>
+        <RoleProvider>
             <HomeRouter />
-          </RoleProvider>
+        </RoleProvider>
     );
 };
-

@@ -8,7 +8,6 @@ import { createRoot } from 'react-dom/client';
 import "cockpit-dark-theme";
 import { Application } from './app';
 import "patternfly/patternfly-6-cockpit.scss";
-import './shared/styles/custom.scss';
 
 document.addEventListener("DOMContentLoaded", () => {
     createRoot(document.getElementById("app")!).render(<Application />);

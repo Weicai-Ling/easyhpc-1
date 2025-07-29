@@ -1,5 +1,11 @@
 @use "page.scss";
 
 p {
-    font-weight: bold;
+    // font-weight: bold;
+    background-color: aqua!important;
+}
+
+.pf-v6-c-page__main-container {
+  padding: 0 !important;
+  margin: 0 !important;
 }
