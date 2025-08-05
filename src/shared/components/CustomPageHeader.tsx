@@ -3,9 +3,10 @@ import React from "react";
 import { Breadcrumb, BreadcrumbItem, Flex, FlexItem } from "@patternfly/react-core";
 import { useRoleContext } from "../context/RoleContext";
 import { useSelectedLinkContext } from "../context/SelectedLinkContext";
-import { cardsData } from "../../roles/admin/data/cardsData"; // Adjust path if needed
+// import { cardsData } from "../../roles/admin/data/cardsData_nouse"; // Adjust path if needed
 import { CardData, SubItem } from "../types";
 import { RoleSwitcher } from "../../RoleSwitcher";
+import { useAdminCardsData } from "../../roles/admin/hooks/useAdminCardsData";
 
 export const CustomPageHeader: React.FC = () => {
     const { currentRole } = useRoleContext();
@@ -13,6 +14,7 @@ export const CustomPageHeader: React.FC = () => {
 
     let currentCard: CardData | undefined;
     let currentSubItem: SubItem | undefined;
+    const cardsData = useAdminCardsData();
 
     for (const card of cardsData) {
         if (card.link === selectedLink) {

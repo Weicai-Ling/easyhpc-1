@@ -1,26 +1,18 @@
 // src/roles/admin/pages/AdminHome.tsx
 import React, { Suspense } from "react";
 import { useSelectedLinkContext } from "../../../shared/context/SelectedLinkContext";
-import { cardsData } from "../data/cardsData";
+// import { cardsData } from "../data/cardsData";
+import { useAdminCardsData } from "../hooks/useAdminCardsData";
 import {
-    Card,
-    CardTitle,
-    CardHeader,
-    CardBody,
-    Gallery,
-    GalleryItem,
-    Flex,
-    FlexItem,
-    Button,
-    Title,
-    Content,
-    PageSection,
+    Card, CardTitle, CardHeader, CardBody, Gallery, GalleryItem, Flex,
+    FlexItem, Button, Title, PageSection,
 } from "@patternfly/react-core";
 
 import { SubItem } from "../../../shared/types";
 import { useSelectedComponent } from "../../../shared/hooks/useSelectedComponent";
 
 const AdminHome: React.FC = () => {
+    const cardsData = useAdminCardsData();
     const { selectedLink, setSelectedLink } = useSelectedLinkContext();
     const { component: SelectedComponent } = useSelectedComponent();
 
@@ -33,17 +25,11 @@ const AdminHome: React.FC = () => {
     };
 
     const renderSubItem = (subItem: SubItem) => (
-        <Flex key={subItem.subtitle} alignItems={{ default: "alignItemsCenter" }}>
+        <Flex key={subItem.subtitle} spaceItems={{ default: 'spaceItemsSm' }}>
             <FlexItem>{subItem.icon}</FlexItem>
-            <FlexItem>
-                <Button variant="link" isInline onClick={() => handleSubItemClick(subItem.link)}>
-                    {subItem.subtitle}
-                </Button>
-            </FlexItem>
-            <FlexItem grow={{ default: "grow" }} />
-            <FlexItem>
-                <Title headingLevel="h6" size="sm">{subItem.count}</Title>
-            </FlexItem>
+            <Button variant="link" isInline onClick={() => handleSubItemClick(subItem.link)}>
+                {subItem.count} {subItem.subtitle}
+            </Button>
         </Flex>
     );
 
@@ -59,22 +45,23 @@ const AdminHome: React.FC = () => {
                     <Gallery hasGutter>
                         {cardsData.map((card) => (
                             <GalleryItem key={card.title}>
-                                <Card isSelectable isLarge style={{ cursor: "pointer" }}>
-                                    <CardHeader onClick={() => handleCardClick(card.link)}>
+                                <Card isCompact>
+                                    <CardHeader
+                                        className="card-header-hover"
+                                        onClick={() => handleCardClick(card.link)}
+                                    >
                                         <CardTitle>{card.title}</CardTitle>
                                     </CardHeader>
                                     <CardBody>
-                                        <Content>
-                                            {card.subItems.length > 0
-                                                ? (
-                                                    <Flex direction={{ default: "column" }}>
-                                                        {card.subItems.map(renderSubItem)}
-                                                    </Flex>
-                                                )
-                                                : (
-                                                    <Title headingLevel="h6" size="sm">No sub items</Title>
-                                                )}
-                                        </Content>
+                                        {card.subItems.length > 0
+                                            ? (
+                                                <Flex justifyContent={{ default: 'justifyContentSpaceAround' }}>
+                                                    {card.subItems.map(renderSubItem)}
+                                                </Flex>
+                                            )
+                                            : (
+                                                <Title headingLevel="h6" sizes="sm">No sub items</Title>
+                                            )}
                                     </CardBody>
                                 </Card>
                             </GalleryItem>

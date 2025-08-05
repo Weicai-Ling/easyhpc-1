@@ -9,3 +9,20 @@ p {
   padding: 0 !important;
   margin: 0 !important;
 }
+
+.card-header-hover {
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.card-header-hover:hover {
+  background-color:#e7f1fa;
+}
+
+.flex-box {
+  border: var(--pf-global--BorderWidth--sm, 1px) dashed var(--pf-global--BorderColor--200, #8a8d90);
+  padding: var(--pf-global--spacer--md, 1rem);
+  border-radius: var(--pf-t--global--border--radius--300);
+  margin-bottom: var(--pf-global--spacer--md, 1rem);
+}
+

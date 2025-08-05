@@ -1,0 +1,101 @@
+{
+        "clusters": [
+                {
+                        "controller": {
+                                "host": "127.0.0.1",
+                                "port": 6817
+                        },
+                        "flags": [
+                                "MULTIPLE_SLURMD"
+                        ],
+                        "name": "cluster",
+                        "nodes": "c[31-34,41-42]",
+                        "select_plugin": "cons_tres",
+                        "associations": {
+                                "root": {
+                                        "account": "root",
+                                        "cluster": "cluster",
+                                        "partition": "",
+                                        "user": "",
+                                        "id": 1
+                                }
+                        },
+                        "rpc_version": 10240,
+                        "tres": [
+                                {
+                                        "type": "cpu",
+                                        "name": "",
+                                        "id": 1,
+                                        "count": 16
+                                },
+                                {
+                                        "type": "mem",
+                                        "name": "",
+                                        "id": 2,
+                                        "count": 6
+                                },
+                                {
+                                        "type": "energy",
+                                        "name": "",
+                                        "id": 3,
+                                        "count": 0
+                                },
+                                {
+                                        "type": "node",
+                                        "name": "",
+                                        "id": 4,
+                                        "count": 6
+                                },
+                                {
+                                        "type": "billing",
+                                        "name": "",
+                                        "id": 5,
+                                        "count": 16
+                                },
+                                {
+                                        "type": "fs",
+                                        "name": "disk",
+                                        "id": 6,
+                                        "count": 0
+                                },
+                                {
+                                        "type": "vmem",
+                                        "name": "",
+                                        "id": 7,
+                                        "count": 0
+                                },
+                                {
+                                        "type": "pages",
+                                        "name": "",
+                                        "id": 8,
+                                        "count": 0
+                                }
+                        ]
+                }
+        ],
+        "meta": {
+                "plugin": {
+                        "type": "",
+                        "name": "",
+                        "data_parser": "data_parser\/v0.0.40",
+                        "accounting_storage": "accounting_storage\/slurmdbd"
+                },
+                "client": {
+                        "source": "\/dev\/pts\/3",
+                        "user": "admin",
+                        "group": "admin"
+                },
+                "command": [],
+                "slurm": {
+                        "version": {
+                                "major": "23",
+                                "micro": "10",
+                                "minor": "11"
+                        },
+                        "release": "23.11.10",
+                        "cluster": "cluster"
+                }
+        },
+        "errors": [],
+        "warnings": []
+}

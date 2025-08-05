@@ -1,6 +1,6 @@
 // src/HomeRouter.tsx
 import React from "react";
-import { Spinner, Alert, Title, PageSection, Page, PageGroup } from "@patternfly/react-core";
+import { Spinner, Alert, Title, PageSection, Page, PageGroup, Gallery, Card, CardBody } from "@patternfly/react-core";
 import { useRoleContext } from "./shared/context/RoleContext";
 import { SelectedLinkProvider } from "./shared/context/SelectedLinkContext";
 import { CustomPageHeader } from "./shared/components/CustomPageHeader";
