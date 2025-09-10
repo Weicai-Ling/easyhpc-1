@@ -1,7 +1,7 @@
 // src/shared/hooks/useSelectedComponent.ts
 import { useAdminCardsData } from "../../roles/admin/hooks/useAdminCardsData";
 import { useSelectedLinkContext } from "../context/SelectedLinkContext";
-import { CardData, SubItem } from "../types";
+import { CardData, SubItem } from "../types/types";
 import React from "react";
 
 export const useSelectedComponent = (): {

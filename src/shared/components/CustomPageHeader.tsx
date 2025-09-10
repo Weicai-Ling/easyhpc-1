@@ -4,7 +4,7 @@ import { Breadcrumb, BreadcrumbItem, Flex, FlexItem } from "@patternfly/react-co
 import { useRoleContext } from "../context/RoleContext";
 import { useSelectedLinkContext } from "../context/SelectedLinkContext";
 // import { cardsData } from "../../roles/admin/data/cardsData_nouse"; // Adjust path if needed
-import { CardData, SubItem } from "../types";
+import { CardData, SubItem } from "../types/types";
 import { RoleSwitcher } from "../../RoleSwitcher";
 import { useAdminCardsData } from "../../roles/admin/hooks/useAdminCardsData";
 

@@ -1,7 +1,7 @@
 import React, { lazy } from "react";
 import { useClusterCount } from "./useClusterCount";
 import { ShieldAltIcon, CogsIcon, UserIcon } from "@patternfly/react-icons";
-import { CardData } from "../../../shared/types";
+import { CardData } from "../../../shared/types/types";
 
 export const useAdminCardsData = (): CardData[] => {
     const clusterCount = useClusterCount();
@@ -21,6 +21,12 @@ export const useAdminCardsData = (): CardData[] => {
                     component: lazy(() => import("../pages/ClustersList")),
                 },
             ],
+        },
+        {
+            title: "Reservations",
+            link: "/admin/Reservations",
+            component: lazy(() => import("../pages/ReservationsList")),
+            subItems: [],
         },
         {
             title: "Jobs",

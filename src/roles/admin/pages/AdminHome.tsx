@@ -8,7 +8,7 @@ import {
     FlexItem, Button, Title, PageSection,
 } from "@patternfly/react-core";
 
-import { SubItem } from "../../../shared/types";
+import { SubItem } from "../../../shared/types/types";
 import { useSelectedComponent } from "../../../shared/hooks/useSelectedComponent";
 
 const AdminHome: React.FC = () => {

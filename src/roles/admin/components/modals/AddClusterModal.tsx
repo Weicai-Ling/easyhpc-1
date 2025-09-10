@@ -14,13 +14,13 @@ import {
     TextInput,
 } from "@patternfly/react-core";
 
-interface AddClusterDialogProps {
+interface ModalActionsProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
 }
 
-export const AddClusterModal: React.FC<AddClusterDialogProps> = ({
+export const AddClusterModal: React.FC<ModalActionsProps> = ({
     isOpen,
     onClose,
     onSuccess,
