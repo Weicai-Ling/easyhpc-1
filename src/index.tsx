@@ -1,5 +1,5 @@
 /*
- * Part of HPC resources management project of easyhpc.cn developed published on 
+ * Part of HPC resources management project of easyhpc.cn developed published on
  * https://github.com/lingweicai/easyhpc
  */
 
@@ -10,5 +10,5 @@ import { Application } from './app';
 import "patternfly/patternfly-6-cockpit.scss";
 
 document.addEventListener("DOMContentLoaded", () => {
-    createRoot(document.getElementById("app")!).render(<Application />);
+  createRoot(document.getElementById("app")!).render(<Application />);
 });

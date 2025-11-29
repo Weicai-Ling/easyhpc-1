@@ -33,3 +33,11 @@ p {
 .expand-key-bold {
   font-weight: bold;
 }
+
+/* Ensure table headers are bold when PatternFly utility classes are not present
+   This targets the v6 PatternFly table header selectors used in the compiled CSS
+   and is intentionally specific so it doesn't affect unrelated elements. */
+.pf-v6-c-table__thead th,
+.pf-v6-c-table__th {
+  font-weight: 700 !important;
+}

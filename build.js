@@ -24,7 +24,7 @@ parser.add_argument('-m', '--metafile', { help: "Enable bundle size information 
 const args = parser.parse_args();
 
 if (args.rsync)
-    process.env.RSYNC = args.rsync;
+  process.env.RSYNC = args.rsync;
 
 // List of directories to use when using import statements
 const nodePaths = ['pkg/lib'];
@@ -34,103 +34,103 @@ const outdir = 'dist';
 const packageJson = JSON.parse(fs.readFileSync('package.json'));
 
 function notifyEndPlugin() {
-    return {
-        name: 'notify-end',
-        setup(build) {
-            let startTime;
+  return {
+    name: 'notify-end',
+    setup(build) {
+      let startTime;
 
-            build.onStart(() => {
-                startTime = new Date();
-            });
+      build.onStart(() => {
+        startTime = new Date();
+      });
 
-            build.onEnd(() => {
-                const endTime = new Date();
-                const timeStamp = endTime.toTimeString().split(' ')[0];
-                console.log(`${timeStamp}: Build finished in ${endTime - startTime} ms`);
-            });
-        }
-    };
+      build.onEnd(() => {
+        const endTime = new Date();
+        const timeStamp = endTime.toTimeString().split(' ')[0];
+        console.log(`${timeStamp}: Build finished in ${endTime - startTime} ms`);
+      });
+    }
+  };
 }
 
 // similar to fs.watch(), but recursively watches all subdirectories
 function watch_dirs(dir, on_change) {
-    const callback = (ev, dir, fname) => {
-        // only listen for "change" events, as renames are noisy
-        // ignore hidden files
-        if (ev !== "change" || fname.startsWith('.')) {
-            return;
-        }
-        on_change(path.join(dir, fname));
-    };
-
-    fs.watch(dir, {}, (ev, path) => callback(ev, dir, path));
-
-    // watch all subdirectories in dir
-    const d = fs.opendirSync(dir);
-    let dirent;
-
-    while ((dirent = d.readSync()) !== null) {
-        if (dirent.isDirectory())
-            watch_dirs(path.join(dir, dirent.name), on_change);
+  const callback = (ev, dir, fname) => {
+    // only listen for "change" events, as renames are noisy
+    // ignore hidden files
+    if (ev !== "change" || fname.startsWith('.')) {
+      return;
     }
-    d.closeSync();
+    on_change(path.join(dir, fname));
+  };
+
+  fs.watch(dir, {}, (ev, path) => callback(ev, dir, path));
+
+  // watch all subdirectories in dir
+  const d = fs.opendirSync(dir);
+  let dirent;
+
+  while ((dirent = d.readSync()) !== null) {
+    if (dirent.isDirectory())
+      watch_dirs(path.join(dir, dirent.name), on_change);
+  }
+  d.closeSync();
 }
 
 const context = await esbuild.context({
-    ...!production ? { sourcemap: "linked" } : {},
-    bundle: true,
-    entryPoints: ['./src/index.js'],
-    external: ['*.woff', '*.woff2', '*.jpg', '*.svg', '../../assets*'], // Allow external font files which live in ../../static/fonts
-    legalComments: 'external', // Move all legal comments to a .LEGAL.txt file
-    loader: { ".js": "jsx" },
-    metafile: !!args.metafile,
-    minify: production,
-    nodePaths,
-    outdir,
-    target: ['es2020'],
-    plugins: [
-        cleanPlugin(),
-        // Esbuild will only copy assets that are explicitly imported and used
-        // in the code. This is a problem for index.html and manifest.json which are not imported
-        copy({
-            assets: [
-                { from: ['./src/manifest.json'], to: ['./manifest.json'] },
-                { from: ['./src/index.html'], to: ['./index.html'] },
-            ]
-        }),
-        ...esbuildStylesPlugins,
-        cockpitPoEsbuildPlugin(),
-        ...production ? [cockpitCompressPlugin()] : [],
-        cockpitRsyncEsbuildPlugin({ dest: packageJson.name }),
-        notifyEndPlugin(),
-    ]
+  ...!production ? { sourcemap: "linked" } : {},
+  bundle: true,
+  entryPoints: ['./src/index.js'],
+  external: ['*.woff', '*.woff2', '*.jpg', '*.svg', '../../assets*'], // Allow external font files which live in ../../static/fonts
+  legalComments: 'external', // Move all legal comments to a .LEGAL.txt file
+  loader: { ".js": "jsx" },
+  metafile: !!args.metafile,
+  minify: production,
+  nodePaths,
+  outdir,
+  target: ['es2020'],
+  plugins: [
+    cleanPlugin(),
+    // Esbuild will only copy assets that are explicitly imported and used
+    // in the code. This is a problem for index.html and manifest.json which are not imported
+    copy({
+      assets: [
+        { from: ['./src/manifest.json'], to: ['./manifest.json'] },
+        { from: ['./src/index.html'], to: ['./index.html'] },
+      ]
+    }),
+    ...esbuildStylesPlugins,
+    cockpitPoEsbuildPlugin(),
+    ...production ? [cockpitCompressPlugin()] : [],
+    cockpitRsyncEsbuildPlugin({ dest: packageJson.name }),
+    notifyEndPlugin(),
+  ]
 });
 
 try {
-    const result = await context.rebuild();
-    if (args.metafile) {
-        fs.writeFileSync(args.metafile, JSON.stringify(result.metafile));
-    }
+  const result = await context.rebuild();
+  if (args.metafile) {
+    fs.writeFileSync(args.metafile, JSON.stringify(result.metafile));
+  }
 } catch (e) {
-    if (!args.watch)
-        process.exit(1);
+  if (!args.watch)
+    process.exit(1);
     // ignore errors in watch mode
 }
 
 if (args.watch) {
-    const on_change = async path => {
-        console.log("change detected:", path);
-        await context.cancel();
+  const on_change = async path => {
+    console.log("change detected:", path);
+    await context.cancel();
 
-        try {
-            await context.rebuild();
-        } catch (e) {} // ignore in watch mode
-    };
+    try {
+      await context.rebuild();
+    } catch (e) {} // ignore in watch mode
+  };
 
-    watch_dirs('src', on_change);
+  watch_dirs('src', on_change);
 
-    // wait forever until Control-C
-    await new Promise(() => {});
+  // wait forever until Control-C
+  await new Promise(() => {});
 }
 
 context.dispose();

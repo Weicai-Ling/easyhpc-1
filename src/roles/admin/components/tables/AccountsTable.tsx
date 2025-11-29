@@ -1,0 +1,94 @@
+// src/components/AccountTable.tsx
+import React, { useEffect, useState } from "react";
+import cockpit from "cockpit";
+import GenericTable, { ColumnDef, SubTableDef } from "./GenericTable";
+
+// Types for sub-table structures (associations, coordinators)
+interface Association extends Record<string, unknown> {
+  account: string;
+  cluster: string;
+  partition?: string;
+  user?: string;
+  id?: number;
+}
+
+interface Coordinator extends Record<string, unknown> {
+  name: string;
+  direct?: boolean;
+}
+
+interface Account extends Record<string, unknown> {
+  description?: string;
+  name: string;
+  organization?: string;
+  flags?: string[];
+  associations?: Association[];
+  coordinators?: Coordinator[];
+}
+
+const AccountsTable: React.FC = () => {
+  const [accounts, setAccounts] = useState<Account[]>([]);
+
+  useEffect(() => {
+    cockpit
+        .spawn(["sacctmgr", "list", "account", "WithAssoc", "WithCoordinators", "--json"])
+        .then((output: string) => {
+          const parsed = JSON.parse(output);
+          setAccounts(parsed.accounts ?? []);
+        })
+        .catch((err) => console.error("Error fetching accounts:", err));
+  }, []);
+
+  const columns: ColumnDef<Account>[] = [
+    { key: "name", label: "Name iii" },
+    { key: "description", label: "Description yyy" },
+    { key: "organization", label: "Organization" },
+    { key: "flags", label: "Flags" },
+  ];
+
+  const subTables: SubTableDef<Account>[] = [
+    {
+      key: "associations",
+      columns: [
+        { key: "account", label: "Account" },
+        { key: "cluster", label: "Cluster" },
+        { key: "partition", label: "Partition" },
+        { key: "user", label: "User" },
+        { key: "id", label: "ID" },
+      ],
+    },
+    {
+      key: "coordinators",
+      columns: [
+        { key: "name", label: "Name" },
+        { key: "direct", label: "Direct" },
+      ],
+    },
+  ];
+
+  const handleEdit = (rowIndex: number, updated: Account) => {
+    setAccounts((prev) => {
+      const copy = [...prev];
+      if (rowIndex >= 0 && rowIndex < copy.length) {
+        copy[rowIndex] = { ...copy[rowIndex], ...updated };
+      }
+      return copy;
+    });
+  };
+
+  const handleDelete = (rowIndex: number) => {
+    setAccounts((prev) => prev.filter((_, i) => i !== rowIndex));
+  };
+
+  return (
+    <GenericTable<Account>
+      data={accounts}
+      columns={columns}
+      subTables={subTables}
+      onEdit={handleEdit}
+      onDelete={handleDelete}
+    />
+  );
+};
+
+export default AccountsTable;
