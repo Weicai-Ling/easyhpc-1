@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Table,
   Thead,
@@ -25,13 +25,27 @@ import {
   FormGroup,
   ModalBody,
   ModalFooter,
+  Checkbox,
+  Radio,
+  FormSelect,
+  FormSelectOption,
 } from "@patternfly/react-core";
+import cockpit from "cockpit";
 
 // Use a stricter generic record type: keys are string and values unknown.
-export interface ColumnDef<T extends Record<string, unknown>> {
+// Unified field definition used both for table columns and modal inputs.
+export interface FieldDef<T extends Record<string, unknown>> {
   // allow dotted-paths (e.g. "default.account") as well as simple keys
   key: Extract<keyof T, string> | string;
   label: string;
+  // whether this field should be displayed in the main table (defaults to true)
+  display?: boolean;
+  // optional input properties used in the edit/add modal
+  type?: "Checkbox" | "Radio" | "FormSelect" | "textinput";
+  // source can be a command string (to run via cockpit.spawn) or an array of string options
+  source?: string | string[];
+  // optional helper text shown under the input
+  helperText?: string;
 }
 
 export interface SubTableDef<T extends Record<string, unknown>> {
@@ -42,7 +56,8 @@ export interface SubTableDef<T extends Record<string, unknown>> {
 
 export interface GenericTableProps<T extends Record<string, unknown>> {
   data: T[];
-  columns: ColumnDef<T>[];
+  // All fields (both visible table columns and modal-only fields) are provided
+  columns: FieldDef<T>[];
   subTables?: SubTableDef<T>[];
   // optional row actions provider (for inline actions column)
   getActions?: (row: T, rowIndex: number) => IAction[];
@@ -71,6 +86,7 @@ export function GenericTable<T extends Record<string, unknown>>({
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [editingDraft, setEditingDraft] = useState<Partial<T> | null>(null);
+  const [optionsMap, setOptionsMap] = useState<Record<string, string[]>>({});
 
   const toggleExpand = (index: number): void => {
     setExpanded((prev) => ({ ...prev, [index]: !prev[index] }));
@@ -121,6 +137,38 @@ export function GenericTable<T extends Record<string, unknown>>({
       return copy;
     });
   };
+
+  // load option sources when edit modal opens
+  useEffect(() => {
+    if (!isEditModalOpen) return;
+    let mounted = true;
+    (async () => {
+      for (const col of columns as FieldDef<T>[]) {
+        const c = col as FieldDef<T>;
+        if (!c.type || !c.source) continue;
+        const key = String(c.key);
+        if (Array.isArray(c.source)) {
+          setOptionsMap((prev) => ({ ...prev, [key]: c.source as string[] }));
+          continue;
+        }
+        if (typeof c.source === 'string') {
+          try {
+            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+            // @ts-ignore cockpit.spawn may be available at runtime
+            const out = await cockpit.spawn(c.source as string);
+            const s = String(out || "");
+            const opts = s.split('\n').map((l) => l.trim()).filter(Boolean);
+            if (mounted) setOptionsMap((prev) => ({ ...prev, [key]: opts }));
+          } catch (err) {
+            // eslint-disable-next-line no-console
+            console.error('Failed to load source for', key, err);
+          }
+        }
+      }
+    })();
+    return () => { mounted = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isEditModalOpen]);
 
   const deepMerge = (target: Record<string, unknown>, source: Record<string, unknown>) => {
     for (const k of Object.keys(source)) {
@@ -234,7 +282,7 @@ export function GenericTable<T extends Record<string, unknown>>({
         <Thead>
           <Tr>
             <Th />
-            {columns.map((col) => (
+            {columns.filter(c => c.display !== false).map((col) => (
               <Th key={String(col.key)}>{col.label}</Th>
             ))}
             {(getActions || onEdit || onDelete) && <Th>Actions</Th>}
@@ -262,7 +310,7 @@ export function GenericTable<T extends Record<string, unknown>>({
                       onToggle: () => toggleExpand(rowIndex),
                     }}
                   />
-                  {columns.map((col) => {
+                  {columns.filter(c => c.display !== false).map((col) => {
                     const val = resolvePath(row, col.key);
                     return (
                       <Td key={col.key} dataLabel={String(col.label)}>
@@ -280,7 +328,7 @@ export function GenericTable<T extends Record<string, unknown>>({
                 {expanded[rowIndex] && (
                   <Tr isExpanded>
                     <Td />
-                    <Td colSpan={columns.length + (getActions ? 1 : 0)}>
+                    <Td colSpan={columns.filter(c => c.display !== false).length + (getActions ? 1 : 0)}>
                       <ExpandableRowContent>
                         {subTables?.map((sub) => {
                           const subValue = resolvePath(row, sub.key);
@@ -341,19 +389,94 @@ export function GenericTable<T extends Record<string, unknown>>({
       >
         <ModalBody>
           <Form>
-            {columns.map((col) => (
-              <FormGroup
-              label={col.label}
-              fieldId={`edit-${String(col.key).replace(/\./g, '-')}`}
-              key={String(col.key)}
-              >
-                <TextInput
-                value={String(resolvePath(editingDraft as unknown, col.key) ?? "")}
-                onChange={(_e, v) => updateDraftValue(col.key, v)}
-                aria-label={col.label}
-                />
-              </FormGroup>
-            ))}
+            {(columns as FieldDef<T>[]).map((col) => {
+              const fieldId = `edit-${String(col.key).replace(/\./g, '-')}`;
+              const colKey = String(col.key);
+              const val = resolvePath(editingDraft as unknown, col.key);
+                const isInput = Boolean((col as any).type);
+                const iDef = col as FieldDef<T>;
+              return (
+                <FormGroup
+                  label={col.label}
+                  fieldId={fieldId}
+                  key={colKey}
+                >
+                  {isInput && iDef.type === 'textinput' && (
+                    <>
+                      <TextInput
+                        value={String(val ?? "")}
+                        onChange={(_e, v) => updateDraftValue(col.key, v)}
+                        aria-label={col.label}
+                      />
+                      {iDef.helperText && <div style={{ fontSize: '0.8em', color: '#6a6e73', marginTop: 6 }}>{iDef.helperText}</div>}
+                    </>
+                  )}
+
+                  {isInput && iDef.type === 'FormSelect' && (
+                    <>
+                      <FormSelect
+                        value={String(val ?? "")}
+                        onChange={(_e, v) => updateDraftValue(col.key, v)}
+                        aria-label={col.label}
+                      >
+                        {(optionsMap[colKey] || []).map((opt) => (
+                          <FormSelectOption key={opt} value={opt} label={opt} />
+                        ))}
+                      </FormSelect>
+                      {iDef.helperText && <div style={{ fontSize: '0.8em', color: '#6a6e73', marginTop: 6 }}>{iDef.helperText}</div>}
+                    </>
+                  )}
+
+                  {isInput && iDef.type === 'Checkbox' && (
+                    <div>
+                      {((optionsMap[colKey] || (Array.isArray(iDef.source) ? iDef.source : [])) as string[]).map((opt) => {
+                        const checked = Array.isArray(val) ? (val as string[]).includes(opt) : false;
+                        return (
+                          <Checkbox
+                            key={opt}
+                            id={`${fieldId}-${opt}`}
+                            label={opt}
+                            isChecked={checked}
+                            onChange={(isChecked) => {
+                              const cur = Array.isArray(val) ? [...(val as string[])] : [];
+                              const idx = cur.indexOf(opt);
+                              if (isChecked && idx === -1) cur.push(opt);
+                              if (!isChecked && idx !== -1) cur.splice(idx, 1);
+                              updateDraftValue(col.key, cur);
+                            }}
+                          />
+                        );
+                      })}
+                      {iDef.helperText && <div style={{ fontSize: '0.8em', color: '#6a6e73', marginTop: 6 }}>{iDef.helperText}</div>}
+                    </div>
+                  )}
+
+                  {isInput && iDef.type === 'Radio' && (
+                    <div>
+                      {((optionsMap[colKey] || (Array.isArray(iDef.source) ? iDef.source : [])) as string[]).map((opt) => (
+                        <Radio
+                          name={fieldId}
+                          id={`${fieldId}-${opt}`}
+                          key={opt}
+                          label={opt}
+                          isChecked={String(val ?? '') === opt}
+                          onChange={(_, isChecked) => { if (isChecked) updateDraftValue(col.key, opt); }}
+                        />
+                      ))}
+                      {iDef.helperText && <div style={{ fontSize: '0.8em', color: '#6a6e73', marginTop: 6 }}>{iDef.helperText}</div>}
+                    </div>
+                  )}
+
+                  {!isInput && (
+                    <TextInput
+                      value={String(val ?? "")}
+                      onChange={(_e, v) => updateDraftValue(col.key, v)}
+                      aria-label={col.label}
+                    />
+                  )}
+                </FormGroup>
+              );
+            })}
           </Form>
         </ModalBody>
         <ModalFooter>

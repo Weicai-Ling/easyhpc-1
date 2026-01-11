@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import cockpit from "cockpit";
-import GenericTable, { ColumnDef, SubTableDef } from "./GenericTable";
+import GenericTable, { FieldDef, SubTableDef } from "./GenericTable";
 
 // Subtable types
 interface Association extends Record<string, unknown> {
@@ -41,7 +41,7 @@ const UsersTable: React.FC = () => {
 
   // Column keys: we intentionally use a dotted key for default.account which
   // is present on each flattened row object.
-  const columns: ColumnDef<UserRow>[] = [
+  const columns: FieldDef<UserRow>[] = [
     { key: "name", label: "Name" },
     { key: "default.account", label: "Default Account" },
     { key: "administrator_level", label: "Administrator Level" },
@@ -67,7 +67,7 @@ const UsersTable: React.FC = () => {
     },
   ];
 
-  // GenericTable's types expect ColumnDef<T>, but because we use dotted keys
+  // GenericTable's types expect FieldDef<T>, but because we use dotted keys
   // (e.g. "default.account") we cast to any to keep the call-site simple.
   const handleEdit = (rowIndex: number, updated: UserRow) => {
     setUsers((prev) => {

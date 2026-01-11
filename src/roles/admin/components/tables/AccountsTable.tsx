@@ -1,7 +1,7 @@
 // src/components/AccountTable.tsx
 import React, { useEffect, useState } from "react";
 import cockpit from "cockpit";
-import GenericTable, { ColumnDef, SubTableDef } from "./GenericTable";
+import GenericTable, { FieldDef, SubTableDef } from "./GenericTable";
 
 // Types for sub-table structures (associations, coordinators)
 interface Association extends Record<string, unknown> {
@@ -22,6 +22,8 @@ interface Account extends Record<string, unknown> {
   name: string;
   organization?: string;
   flags?: string[];
+  cluster?: string[];
+  parent?: string;
   associations?: Association[];
   coordinators?: Coordinator[];
 }
@@ -39,11 +41,13 @@ const AccountsTable: React.FC = () => {
         .catch((err) => console.error("Error fetching accounts:", err));
   }, []);
 
-  const columns: ColumnDef<Account>[] = [
-    { key: "name", label: "Name iii" },
-    { key: "description", label: "Description yyy" },
-    { key: "organization", label: "Organization" },
-    { key: "flags", label: "Flags" },
+  const columns: FieldDef<Account>[] = [
+    { key: "name", label: "Name aaa", display:true, type: "textinput", helperText: "Unique name" },
+    { key: "description", label: "Description", display:true, type: "textinput" },
+    { key: "organization", label: "Organization", display:true, type: "textinput" },
+    { key: "flags", label: "Flags", display:false, type: "Checkbox", source: ["UsersAreCoords", "NoUsersAreCoords"] },
+    { key: "cluster", label: "Cluster", display:false, type: "Checkbox", source: "sacctmgr -n show cluster format=cluster" },
+    { key: "parent", label: "Parent", display:false, type: "FormSelect", source: "sacctmgr -n show account format=account" },
   ];
 
   const subTables: SubTableDef<Account>[] = [
